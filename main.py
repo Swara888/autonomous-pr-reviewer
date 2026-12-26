@@ -36,7 +36,10 @@ def verify_signature(payload_body, secret_token, signature_header):
 
 @app.get("/")
 def health_check():
-    return {"status": "Server is running!"}
+    return {
+        "status": "Server is running!",
+        "project": "Autonomous PR Reviewer"
+    }
 
 
 @app.post("/webhook", status_code=202)
