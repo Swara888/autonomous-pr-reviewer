@@ -9,6 +9,8 @@ load_dotenv()
 
 app = FastAPI()
 
+processed_deliveries = set()
+
 
 def verify_signature(payload_body, secret_token, signature_header):
     if not signature_header:
@@ -71,13 +73,38 @@ async def receive_webhook(request: Request):
             detail="Invalid JSON"
         )
 
+    event_type = request.headers.get("x-github-event")
+    delivery_id = request.headers.get("x-github-delivery")
+
+    if event_type == "ping":
+        print("GitHub webhook connection verified!")
+        return {"message": "Ping received"}
+
+    if event_type != "pull_request":
+        print(f"Ignoring event: {event_type}")
+        return {"message": "Event ignored"}
+
+    if not delivery_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Missing GitHub delivery ID"
+    )
+
+    if delivery_id in processed_deliveries:
+        print(f"Duplicate delivery ignored: {delivery_id}")
+        return {"message": "Duplicate delivery ignored"}
+
+    processed_deliveries.add(delivery_id)
+
+    action = payload.get("action")
     pr_title = payload.get("pull_request", {}).get(
         "title", "No title found"
     )
 
+    print(f"Event: {event_type}")
+    print(f"Action: {action}")
+    print(f"Delivery ID: {delivery_id}")
     print(f"New Pull Request Received: {pr_title}")
 
-    return {
-        "message": "Webhook received",
-        "pr_title": pr_title
-    }
+
+    
