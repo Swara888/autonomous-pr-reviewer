@@ -107,4 +107,10 @@ async def receive_webhook(request: Request):
     print(f"New Pull Request Received: {pr_title}")
 
 
-    
+    return {
+    "message": "Pull request webhook received",
+    "event": event_type,
+    "action": action,
+    "pr_title": pr_title,
+    "delivery_id": delivery_id
+}
